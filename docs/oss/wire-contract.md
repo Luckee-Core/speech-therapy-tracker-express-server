@@ -55,6 +55,8 @@ Documented seam between the Next.js web app and the companion Express API.
 {NEXT_PUBLIC_API_URL}/api/data/therapy-exercise-imports/preview
 {NEXT_PUBLIC_API_URL}/api/data/therapy-exercise-imports/commit
 {NEXT_PUBLIC_API_URL}/api/data/therapy-exercise-import-ai-exchanges
+{NEXT_PUBLIC_API_URL}/api/data/physical-therapy-exercises
+{NEXT_PUBLIC_API_URL}/api/data/physical-therapy-sets
 {NEXT_PUBLIC_API_URL}/api/data/feed-formulas
 {NEXT_PUBLIC_API_URL}/api/data/feed-logs
 ```
@@ -72,6 +74,8 @@ Documented seam between the Next.js web app and the companion Express API.
 | `POST` | `/api/data/therapy-exercise-imports/preview` | Multipart file; needs Anthropic |
 | `POST` | `/api/data/therapy-exercise-imports/commit` | Commit preview |
 | `GET` | `/api/data/therapy-exercise-import-ai-exchanges` | Import exchanges |
+| `GET/POST` | `/api/data/physical-therapy-exercises` | Catalog; `PATCH/DELETE` `/:id` |
+| `GET/POST` | `/api/data/physical-therapy-sets` | Per-set reps and weight; `PATCH/DELETE` `/:id` |
 | `GET/POST` | `/api/data/feed-formulas` | Catalog; `PATCH/DELETE` `/:id` |
 | `GET` | `/api/data/feed-logs` | Pump snapshots |
 | `PUT` | `/api/data/feed-logs` | Upsert by `log_date` |

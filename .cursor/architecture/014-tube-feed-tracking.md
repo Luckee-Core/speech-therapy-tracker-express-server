@@ -4,6 +4,7 @@
 
 Accepted — 2026-09-08
 Amended — 2026-09-10 (no starting-point row)
+Amended — 2026-10-02 (pump total wraps at 10,000 mL)
 
 ## Context
 
@@ -21,7 +22,8 @@ Volume since the prior snapshot and calories are **not** stored. The web app der
 ### Calorie math
 
 - Source of truth is `total_fed_ml` (pump cumulative).
-- First snapshot, or a reset (`pump_reset` or current total lower than previous): milliliters = `current.total_fed_ml`.
+- First snapshot, or an explicit reset (`pump_reset`): milliliters = `current.total_fed_ml`.
+- When the pump total is lower than the previous snapshot and `pump_reset` is false, the device wrapped at its 10,000 mL cap: milliliters = `(10000 - previous.total_fed_ml) + current.total_fed_ml`.
 - Otherwise: milliliters = `current.total_fed_ml - previous.total_fed_ml`.
 - `calories = milliliters * (kcal per 1000 mL / 1000)` using the **formula on that log** (`formula_id`). Example: 500 mL at 2000 kcal / 1000 mL is 1000 kcal. Fall back to the snapshotted `calories_per_1000_ml` only if the formula row is missing.
 - Rate and feed left are operational context (hours of bag remaining = feed left / rate). They are not used for calorie estimates. `feed_left_ml` is remaining bag volume and is **not** capped by formula `container_volume_ml`.

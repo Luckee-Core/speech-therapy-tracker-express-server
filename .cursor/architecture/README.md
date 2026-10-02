@@ -14,6 +14,7 @@ ADRs for **express-server-template** and apps created from it.
 8. [008 – Domain models (`src/model`)](./008-domain-models.md) — table row + write-input types; never `src/data/{table}/types.ts`.
 9. [014 – Tube feed tracking](./014-tube-feed-tracking.md) — formulas and daily pump snapshots.
 10. [016 – Speech therapy consumption](./016-speech-therapy-consumption.md) — daily ice-cube (and later type) counts.
+11. [017 – Physical therapy tracking](./017-physical-therapy-tracking.md) — exercise catalog and per-set reps and weight.
 
 ## How to use
 

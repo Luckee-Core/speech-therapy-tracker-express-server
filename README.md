@@ -49,6 +49,8 @@ Point `DATABASE_URL` at the same local Postgres database My Health uses (`my_hea
 | `POST` | `/api/data/therapy-exercise-imports/preview` | Anthropic vision (multipart file) |
 | `POST` | `/api/data/therapy-exercise-imports/commit` | Commit a previewed import |
 | `GET` | `/api/data/therapy-exercise-import-ai-exchanges` | Import AI exchange rows |
+| `GET/POST/PATCH/DELETE` | `/api/data/physical-therapy-exercises` | Physical therapy catalog |
+| `GET/POST` | `/api/data/physical-therapy-sets` | Sets; `PATCH/DELETE` `/:id` (reps and weight) |
 | `GET/POST/PATCH/DELETE` | `/api/data/feed-formulas` | Formula catalog |
 | `GET` | `/api/data/feed-logs` | Pump snapshots |
 | `PUT` | `/api/data/feed-logs` | Upsert snapshot for `log_date` |

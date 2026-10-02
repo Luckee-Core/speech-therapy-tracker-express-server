@@ -1,0 +1,1 @@
+export { createPhysicalTherapyExercisesRouter } from './router';

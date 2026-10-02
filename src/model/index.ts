@@ -1,4 +1,6 @@
 export * from './feed-formula';
+export * from './physical-therapy-exercise';
+export * from './physical-therapy-set';
 export * from './feed-log';
 export * from './speech-therapy-consumption';
 export * from './therapy-exercise-import-ai-exchange';

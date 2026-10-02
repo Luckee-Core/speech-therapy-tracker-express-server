@@ -238,3 +238,33 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_speech_therapy_consumption_type_date
 
 CREATE INDEX IF NOT EXISTS idx_speech_therapy_consumption_log_date
   ON public.speech_therapy_consumption (log_date DESC);
+
+CREATE TABLE IF NOT EXISTS public.physical_therapy_exercises (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  notes TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_physical_therapy_exercises_active_sort
+  ON public.physical_therapy_exercises (is_active, sort_order, lower(name));
+
+CREATE TABLE IF NOT EXISTS public.physical_therapy_sets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  exercise_id UUID NOT NULL REFERENCES public.physical_therapy_exercises(id) ON DELETE CASCADE,
+  log_date DATE NOT NULL,
+  set_number INTEGER NOT NULL CHECK (set_number > 0),
+  reps INTEGER NOT NULL CHECK (reps >= 0),
+  weight NUMERIC NOT NULL CHECK (weight >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_physical_therapy_sets_exercise_date_number
+  ON public.physical_therapy_sets (exercise_id, log_date, set_number);
+
+CREATE INDEX IF NOT EXISTS idx_physical_therapy_sets_log_date
+  ON public.physical_therapy_sets (log_date DESC);
