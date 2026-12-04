@@ -1,9 +1,10 @@
-import type { Pool } from 'pg';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Deletes a feed formula by id.
  */
-export const deleteFeedFormulaById = async (pool: Pool, id: string): Promise<boolean> => {
-  const result = await pool.query('DELETE FROM feed_formulas WHERE id = $1', [id]);
-  return (result.rowCount ?? 0) > 0;
-};
+export const deleteFeedFormulaById = async (
+  client: CanonicalDataClient,
+  id: string,
+): Promise<boolean> =>
+  invokeCanonicalDataOperation<boolean>(client, 'deleteFeedFormulaById', [id]);

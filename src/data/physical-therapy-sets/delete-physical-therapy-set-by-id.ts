@@ -1,9 +1,10 @@
-import type { Pool } from 'pg';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Deletes a physical therapy set by id.
  */
-export const deletePhysicalTherapySetById = async (pool: Pool, id: string): Promise<boolean> => {
-  const result = await pool.query('DELETE FROM physical_therapy_sets WHERE id = $1', [id]);
-  return (result.rowCount ?? 0) > 0;
-};
+export const deletePhysicalTherapySetById = async (
+  client: CanonicalDataClient,
+  id: string,
+): Promise<boolean> =>
+  invokeCanonicalDataOperation<boolean>(client, 'deletePhysicalTherapySetById', [id]);

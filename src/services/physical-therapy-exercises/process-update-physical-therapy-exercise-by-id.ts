@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import {
   getPhysicalTherapyExerciseById,
   updatePhysicalTherapyExerciseById,
@@ -17,11 +17,11 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates a physical therapy exercise by id.
  */
 export const processUpdatePhysicalTherapyExerciseById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdatePhysicalTherapyExerciseInput,
 ): Promise<PhysicalTherapyExercise> => {
-  const existing = await getPhysicalTherapyExerciseById(pool, id);
+  const existing = await getPhysicalTherapyExerciseById(client, id);
   if (!existing) throw new Error('Physical therapy exercise not found');
 
   const patch: UpdatePhysicalTherapyExerciseInput = { ...input };
@@ -34,7 +34,7 @@ export const processUpdatePhysicalTherapyExerciseById = async (
     throw new Error('sort_order must be at least 0');
   }
 
-  const updated = await updatePhysicalTherapyExerciseById(pool, id, patch);
+  const updated = await updatePhysicalTherapyExerciseById(client, id, patch);
   if (!updated) throw new Error('Physical therapy exercise not found');
   return updated;
 };

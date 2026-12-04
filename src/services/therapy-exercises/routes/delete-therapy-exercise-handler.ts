@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteTherapyExerciseById } from '../process-delete-therapy-exercise-by-id';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -15,8 +15,8 @@ export const deleteTherapyExerciseHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 DELETE /api/data/therapy-exercises/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -25,7 +25,7 @@ export const deleteTherapyExerciseHandler = async (
   }
 
   try {
-    await processDeleteTherapyExerciseById(pool, id);
+    await processDeleteTherapyExerciseById(client, id);
     console.log('✅ DELETE /api/data/therapy-exercises/:id');
     sendSuccess(res, { id });
   } catch (error) {

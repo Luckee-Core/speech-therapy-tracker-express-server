@@ -18,7 +18,7 @@ Documented seam between the Next.js web app and the companion Express API.
 | **Success JSON** | `{ success: true, data?, count?, message? }` |
 | **Error JSON** | `{ success: false, error: string, message? }` |
 | **Auth (OSS default)** | None — open API on localhost for trusted local use |
-| **Database** | **Postgres** via `DATABASE_URL` |
+| **Database** | **Postgres** `speech_therapy_tracker`, owned by the storage server; this API calls `POST /api/storage/v1/invoke` |
 
 ## 2. Environment variables
 
@@ -33,7 +33,7 @@ Documented seam between the Next.js web app and the companion Express API.
 | `NEXT_PUBLIC_DOCS_URL` | **Yes** | No | Override docs link (default `/docs`) |
 | `NEXT_PUBLIC_THT_URL` | **Yes** | No | TroutHouseTech link on landing |
 
-**Rule:** Never put server secrets in `NEXT_PUBLIC_*`. `DATABASE_URL` and `ANTHROPIC_API_KEY` belong only on Express.
+**Rule:** Never put server secrets in `NEXT_PUBLIC_*`. `STORAGE_SECRET`, `DISPATCHER_GATE_SECRET` and `ANTHROPIC_API_KEY` belong only on Express.
 
 ### 2.2 Express (`speech-therapy-tracker-express-server`)
 
@@ -41,8 +41,10 @@ Documented seam between the Next.js web app and the companion Express API.
 |----------|----------|---------|
 | `PORT` | No (default 3011) | Listen port |
 | `NODE_ENV` | No | `development` / `production` |
-| `DATABASE_URL` | **Yes** | Postgres connection string |
-| `PG_POOL_MAX` | No | Pool cap (default 10) |
+| `CANONICAL_DATA_ACCESS_MODE` | No | `direct` or `gateway` (default: gateway when its three vars are set) |
+| `STORAGE_URL`, `STORAGE_SECRET` | Direct mode | Storage origin and its `STORAGE_DISPATCHER_SECRET` (injected when the dispatcher spawns this API) |
+| `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_GATE_SECRET` | Gateway mode | Studio main gateway, `speech-therapy-tracker`, gate client secret |
+| `CANONICAL_DATA_REQUEST_TIMEOUT_MS` | No | Storage call timeout (default 10000) |
 | `ANTHROPIC_API_KEY` | For photo import | Vision preview only |
 
 ## 3. HTTP routing map
@@ -81,17 +83,9 @@ Documented seam between the Next.js web app and the companion Express API.
 | `PUT` | `/api/data/feed-logs` | Upsert by `log_date` |
 | `DELETE` | `/api/data/feed-logs/:id` | Delete snapshot |
 
-## 4. Postgres runbook
+## 4. Storage runbook
 
-1. Use the same local Postgres database as My Health (`my_health`).
-2. Set `DATABASE_URL` in `.env`.
-3. Apply schema:
-
-```bash
-psql "$DATABASE_URL" -f migrations/setup.sql
-```
-
-`setup.sql` uses `IF NOT EXISTS` for therapy, ice-cube, tube-feed, and import tables. Re-running it against the existing `my_health` database is safe.
+Schema and migrations live in [speech-therapy-tracker-storage-express-server](https://github.com/Luckee-Core/speech-therapy-tracker-storage-express-server) (`npm run db:apply-migrations`). For the Mac Studio setup and the one-time data load, follow its `docs/STUDIO_SETUP.md`.
 
 ## 5. Setup verification
 
@@ -99,8 +93,7 @@ psql "$DATABASE_URL" -f migrations/setup.sql
 
 ```bash
 cp .env.example .env
-# DATABASE_URL=...
-psql "$DATABASE_URL" -f migrations/setup.sql
+# STORAGE_URL=http://127.0.0.1:3080  STORAGE_SECRET=...   (storage running first)
 npm install
 npm run dev
 curl http://127.0.0.1:3011/api/health

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { incrementSpeechTherapyConsumption } from '../../data/speech-therapy-consumption';
 import {
   SPEECH_THERAPY_CONSUMPTION_TYPES,
@@ -12,7 +12,7 @@ import { parseLogDate } from '../../utils/therapy-exercise-logs';
  * Increments today's (or a given date's) consumption quantity for a type.
  */
 export const processIncrementSpeechTherapyConsumption = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: IncrementSpeechTherapyConsumptionInput,
 ): Promise<SpeechTherapyConsumption> => {
   if (!input.consumption_type?.trim()) throw new Error('consumption_type is required');
@@ -28,7 +28,7 @@ export const processIncrementSpeechTherapyConsumption = async (
   const logDate = parseLogDate(input.log_date);
 
   return incrementSpeechTherapyConsumption(
-    pool,
+    client,
     consumptionType as SpeechTherapyConsumptionType,
     logDate,
     input.delta,

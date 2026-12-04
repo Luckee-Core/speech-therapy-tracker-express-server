@@ -1,14 +1,14 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { deleteFeedFormulaById } from '../../data/feed-formulas';
 
 /**
  * Deletes a feed formula by id.
  */
 export const processDeleteFeedFormulaById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
 ): Promise<void> => {
-  const deleted = await deleteFeedFormulaById(pool, id);
+  const deleted = await deleteFeedFormulaById(client, id);
   if (!deleted) {
     throw new Error('Feed formula not found');
   }

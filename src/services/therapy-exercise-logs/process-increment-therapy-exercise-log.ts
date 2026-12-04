@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { incrementTherapyExerciseLog } from '../../data/therapy-exercise-logs';
 import type {
   IncrementTherapyExerciseLogInput,
@@ -11,7 +11,7 @@ import { assertTherapyExerciseExists } from '../../utils/therapy-exercises';
  * Increments today's (or specified date's) therapy exercise log.
  */
 export const processIncrementTherapyExerciseLog = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: IncrementTherapyExerciseLogInput,
 ): Promise<TherapyExerciseLog> => {
   if (!input.exercise_id?.trim()) throw new Error('exercise_id is required');
@@ -21,7 +21,7 @@ export const processIncrementTherapyExerciseLog = async (
   }
 
   const logDate = parseLogDate(input.log_date);
-  await assertTherapyExerciseExists(pool, input.exercise_id);
+  await assertTherapyExerciseExists(client, input.exercise_id);
 
-  return incrementTherapyExerciseLog(pool, input.exercise_id, logDate, input.delta);
+  return incrementTherapyExerciseLog(client, input.exercise_id, logDate, input.delta);
 };

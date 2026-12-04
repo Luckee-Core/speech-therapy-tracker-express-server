@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import { setupEarlyMiddleware, setupErrorHandling } from './src/services/middleware';
 import {
   initializeManagedAnthropicClient,
-  initializeManagedPgPool,
+  initializeManagedCanonicalDataClient,
 } from './src/services/managed';
 import { createHealthRouter } from './src/services/health';
 import { createSpeechTherapyDataService } from './src/services/speech-therapy-data-service';
@@ -24,7 +24,7 @@ const bootstrap = (): express.Application => {
   const app = express();
 
   setupEarlyMiddleware(app);
-  initializeManagedPgPool();
+  initializeManagedCanonicalDataClient();
   initializeManagedAnthropicClient();
 
   app.use('/', createHealthRouter());

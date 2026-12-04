@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getPhysicalTherapyExerciseById } from '../../data/physical-therapy-exercises';
 import {
   createPhysicalTherapySet,
@@ -29,16 +29,16 @@ const parseWeight = (value: unknown): number => {
  * Creates the next set for an exercise on a date.
  */
 export const processCreatePhysicalTherapySet = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreatePhysicalTherapySetInput,
 ): Promise<PhysicalTherapySet> => {
   if (!input.exercise_id?.trim()) throw new Error('exercise_id is required');
   const logDate = parseLogDate(input.log_date);
-  const exercise = await getPhysicalTherapyExerciseById(pool, input.exercise_id);
+  const exercise = await getPhysicalTherapyExerciseById(client, input.exercise_id);
   if (!exercise) throw new Error('Physical therapy exercise not found');
 
-  const setNumber = await getNextPhysicalTherapySetNumber(pool, input.exercise_id, logDate);
-  return createPhysicalTherapySet(pool, {
+  const setNumber = await getNextPhysicalTherapySetNumber(client, input.exercise_id, logDate);
+  return createPhysicalTherapySet(client, {
     exercise_id: input.exercise_id,
     log_date: logDate,
     set_number: setNumber,

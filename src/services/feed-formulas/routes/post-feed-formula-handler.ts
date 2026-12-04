@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { CreateFeedFormulaInput } from '../../../model/feed-formula';
 import { processCreateFeedFormula } from '../process-create-feed-formula';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postFeedFormulaHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/feed-formulas');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateFeedFormulaInput;
   if (!body?.brand?.trim()) {
@@ -34,7 +34,7 @@ export const postFeedFormulaHandler = async (
   }
 
   try {
-    const created = await processCreateFeedFormula(pool, body);
+    const created = await processCreateFeedFormula(client, body);
     console.log('✅ POST /api/data/feed-formulas');
     sendSuccess(res, created);
   } catch (error) {

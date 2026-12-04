@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { SkipTherapyExerciseLogInput } from '../../../model/therapy-exercise-log';
 import { processSkipTherapyExerciseLog } from '../process-skip-therapy-exercise-log';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postSkipTherapyExerciseLogHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/therapy-exercise-logs/skip');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as SkipTherapyExerciseLogInput;
   if (!body?.exercise_id?.trim()) {
@@ -34,7 +34,7 @@ export const postSkipTherapyExerciseLogHandler = async (
   }
 
   try {
-    const log = await processSkipTherapyExerciseLog(pool, body);
+    const log = await processSkipTherapyExerciseLog(client, body);
     console.log('✅ POST /api/data/therapy-exercise-logs/skip');
     sendSuccess(res, log);
   } catch (error) {

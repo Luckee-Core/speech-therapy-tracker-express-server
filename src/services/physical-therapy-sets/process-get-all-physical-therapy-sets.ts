@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getAllPhysicalTherapySets } from '../../data/physical-therapy-sets';
 import type { PhysicalTherapySet } from '../../model/physical-therapy-set';
 
@@ -6,5 +6,5 @@ import type { PhysicalTherapySet } from '../../model/physical-therapy-set';
  * Loads every physical therapy set.
  */
 export const processGetAllPhysicalTherapySets = async (
-  pool: Pool,
-): Promise<PhysicalTherapySet[]> => getAllPhysicalTherapySets(pool);
+  client: CanonicalDataClient,
+): Promise<PhysicalTherapySet[]> => getAllPhysicalTherapySets(client);

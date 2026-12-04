@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { upsertFeedLogByDate } from '../../data/feed-logs';
 import type { FeedLog, UpsertFeedLogInput } from '../../model/feed-log';
 import { requireFeedFormula } from '../../utils/feed-formulas';
@@ -14,14 +14,14 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Upserts the pump snapshot for a calendar date.
  */
 export const processUpsertFeedLog = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: UpsertFeedLogInput,
 ): Promise<FeedLog> => {
   if (!input.formula_id?.trim()) throw new Error('formula_id is required');
   if (!input.log_date?.trim()) throw new Error('log_date is required');
 
   const logDate = parseFeedLogDate(input.log_date);
-  const formula = await requireFeedFormula(pool, input.formula_id.trim());
+  const formula = await requireFeedFormula(client, input.formula_id.trim());
 
   const feedLeft = parseFiniteNumber(input.feed_left_ml, 'feed_left_ml');
   if (feedLeft < 0) throw new Error('feed_left_ml must be at least 0');
@@ -35,7 +35,7 @@ export const processUpsertFeedLog = async (
       : parseFiniteNumber(input.intermittent_rate_ml_per_hr, 'intermittent_rate_ml_per_hr');
   if (rate <= 0) throw new Error('intermittent_rate_ml_per_hr must be greater than 0');
 
-  return upsertFeedLogByDate(pool, {
+  return upsertFeedLogByDate(client, {
     log_date: logDate,
     formula_id: formula.id,
     intermittent_rate_ml_per_hr: rate,

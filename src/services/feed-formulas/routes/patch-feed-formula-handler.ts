@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { UpdateFeedFormulaInput } from '../../../model/feed-formula';
 import { processUpdateFeedFormulaById } from '../process-update-feed-formula-by-id';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const patchFeedFormulaHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 PATCH /api/data/feed-formulas/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -27,7 +27,7 @@ export const patchFeedFormulaHandler = async (
 
   try {
     const updated = await processUpdateFeedFormulaById(
-      pool,
+      client,
       id,
       req.body as UpdateFeedFormulaInput,
     );

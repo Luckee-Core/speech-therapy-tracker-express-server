@@ -1,10 +1,6 @@
-import type { Pool } from 'pg';
-import { createTherapyExercise } from '../../data/therapy-exercises';
+import type { CanonicalDataClient } from '../canonical-data-client';
+import { commitTherapyExerciseImport } from '../../data/therapy-exercise-imports';
 import type { TherapyExercise } from '../../model/therapy-exercise';
-import {
-  getTherapyExerciseImportDraftJson,
-  markTherapyExerciseImportCommitted,
-} from '../../data/therapy-exercise-imports';
 import type { TherapyExerciseImportDraftExercise } from '../../model/therapy-exercise-import';
 import { parseTrackingKind } from '../../utils/therapy-exercises';
 
@@ -29,10 +25,10 @@ const validateExercise = (row: TherapyExerciseImportDraftExercise): void => {
 };
 
 /**
- * Commits a previewed therapy exercise import into therapy_exercises rows.
+ * Validates the reviewed rows, then commits them in one storage transaction.
  */
 export const processCommitTherapyExerciseImport = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CommitTherapyExerciseImportInput,
 ): Promise<CommitTherapyExerciseImportResult> => {
   console.log(`🚀 processCommitTherapyExerciseImport: ${input.previewId}`);
@@ -43,44 +39,7 @@ export const processCommitTherapyExerciseImport = async (
 
   input.exercises.forEach(validateExercise);
 
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-
-    const draft = await getTherapyExerciseImportDraftJson(client, input.previewId);
-    if (!draft) {
-      throw new Error('already committed or not found');
-    }
-
-    const marked = await markTherapyExerciseImportCommitted(client, input.previewId);
-    if (!marked) {
-      throw new Error('already committed or not found');
-    }
-
-    const created: TherapyExercise[] = [];
-    for (let index = 0; index < input.exercises.length; index += 1) {
-      const row = input.exercises[index];
-      const exercise = await createTherapyExercise(client, {
-        discipline: 'speech',
-        name: row.name.trim(),
-        instructions: row.instructions?.trim() ? row.instructions.trim() : null,
-        tracking_kind: row.tracking_kind,
-        target_count: row.target_count,
-        unit_size: row.unit_size,
-        source: 'photo_import',
-        import_id: input.previewId,
-        sort_order: index,
-      });
-      created.push(exercise);
-    }
-
-    await client.query('COMMIT');
-    console.log(`✅ processCommitTherapyExerciseImport: ${created.length} exercises`);
-    return { exercises: created };
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  const exercises = await commitTherapyExerciseImport(client, input.previewId, input.exercises);
+  console.log(`✅ processCommitTherapyExerciseImport: ${exercises.length} exercises`);
+  return { exercises };
 };

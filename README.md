@@ -1,10 +1,12 @@
 # Speech Therapy Tracker Express Server
 
-Local Postgres API for speech exercises, ice-cube counts, and peg-tube feed logs. **MIT** licensed.
+API for speech exercises, ice-cube counts, and peg-tube feed logs. **MIT** licensed.
+
+This API holds no database credentials. All data lives in [speech-therapy-tracker-storage-express-server](https://github.com/Luckee-Core/speech-therapy-tracker-storage-express-server) (Postgres `speech_therapy_tracker`), reached through `POST /api/storage/v1/invoke`.
 
 Binds to **`127.0.0.1:3011`** only — not exposed on the network.
 
-Companion UI: [speech-therapy-tracker-web](https://github.com/Luckee-Core/speech-therapy-tracker-web).
+Companion UI: [speech-therapy-tracker-web](https://github.com/Luckee-Core/speech-therapy-tracker-web). Storage: [speech-therapy-tracker-storage-express-server](https://github.com/Luckee-Core/speech-therapy-tracker-storage-express-server).
 
 - License: [LICENSE](./LICENSE)
 - Security: [SECURITY.md](./SECURITY.md)
@@ -19,8 +21,8 @@ git clone https://github.com/Luckee-Core/speech-therapy-tracker-express-server.g
 cd speech-therapy-tracker-express-server
 npm install
 cp .env.example .env
-# set DATABASE_URL, then apply schema if this is a fresh database
-psql "$DATABASE_URL" -f migrations/setup.sql
+# direct mode: STORAGE_URL + STORAGE_SECRET of a running storage server
+# gateway mode: MAIN_GATEWAY_URL, MAIN_GATEWAY_PROJECT_ID=speech-therapy-tracker, DISPATCHER_GATE_SECRET
 npm run dev
 ```
 
@@ -30,9 +32,14 @@ Health: http://127.0.0.1:3011/api/health
 { "success": true, "data": { "status": "ok", "message": "...", "timestamp": "...", "environment": "..." } }
 ```
 
-## Postgres
+## Storage
 
-Point `DATABASE_URL` at the same local Postgres database My Health uses (`my_health`). Then run `migrations/setup.sql` (`IF NOT EXISTS` for therapy, ice-cube, tube-feed, and import tables). If those tables already exist, the script is safe to re-run.
+| Mode | When | Env |
+|------|------|-----|
+| `direct` | Storage on this machine, or this API spawned by the project dispatcher (it injects the values) | `STORAGE_URL`, `STORAGE_SECRET` |
+| `gateway` | Storage on the Studio behind the main gateway | `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID=speech-therapy-tracker`, `DISPATCHER_GATE_SECRET` |
+
+`src/data/{table}/` holds same-name wrappers around storage operations. The photo-import commit is one storage transaction (`commitTherapyExerciseImport`, storage ADR 014). Schema and migrations live in the storage repo.
 
 ## API
 

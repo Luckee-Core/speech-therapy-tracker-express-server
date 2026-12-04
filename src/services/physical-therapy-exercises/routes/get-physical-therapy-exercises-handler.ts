@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { processGetAllPhysicalTherapyExercises } from '../process-get-all-physical-therapy-exercises';
-import { requirePgPool, sendHandlerError, sendSuccess } from '../../../utils/http';
+import { requireDataClient, sendHandlerError, sendSuccess } from '../../../utils/http';
 
 /**
  * Handles GET /api/data/physical-therapy-exercises.
@@ -10,11 +10,11 @@ export const getPhysicalTherapyExercisesHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/physical-therapy-exercises');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processGetAllPhysicalTherapyExercises(pool);
+    const rows = await processGetAllPhysicalTherapyExercises(client);
     console.log('✅ GET /api/data/physical-therapy-exercises');
     sendSuccess(res, rows);
   } catch (error) {

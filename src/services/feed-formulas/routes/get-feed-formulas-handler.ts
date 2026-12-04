@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { processGetAllFeedFormulas } from '../process-get-all-feed-formulas';
-import { requirePgPool, sendHandlerError, sendSuccess } from '../../../utils/http';
+import { requireDataClient, sendHandlerError, sendSuccess } from '../../../utils/http';
 
 /**
  * Handles GET /api/data/feed-formulas.
@@ -10,11 +10,11 @@ export const getFeedFormulasHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/feed-formulas');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processGetAllFeedFormulas(pool);
+    const rows = await processGetAllFeedFormulas(client);
     console.log('✅ GET /api/data/feed-formulas');
     sendSuccess(res, rows);
   } catch (error) {

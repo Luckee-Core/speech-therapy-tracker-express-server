@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { UpdateTherapyExerciseInput } from '../../../model/therapy-exercise';
 import { processUpdateTherapyExerciseById } from '../process-update-therapy-exercise-by-id';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const patchTherapyExerciseHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 PATCH /api/data/therapy-exercises/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -27,7 +27,7 @@ export const patchTherapyExerciseHandler = async (
 
   try {
     const updated = await processUpdateTherapyExerciseById(
-      pool,
+      client,
       id,
       req.body as UpdateTherapyExerciseInput,
     );

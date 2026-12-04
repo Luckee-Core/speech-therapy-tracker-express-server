@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import {
   createTherapyExerciseImportAiExchange,
   updateTherapyExerciseImportAiExchange,
@@ -35,31 +35,31 @@ export type ExtractTherapyExercisesFromImageResult = {
  * Calls Anthropic vision and persists the three-table AI audit trail.
  */
 export const processExtractTherapyExercisesFromImage = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: ExtractTherapyExercisesFromImageInput,
 ): Promise<ExtractTherapyExercisesFromImageResult> => {
   validateTherapyImportMimeType(input.mimeType);
 
-  const client = getManagedAnthropicClient();
-  if (!client) {
+  const anthropic = getManagedAnthropicClient();
+  if (!anthropic) {
     throw new Error('Anthropic client unavailable');
   }
 
   const model = THERAPY_EXERCISE_IMPORT_VISION_MODEL;
 
-  const requestRow = await createTherapyExerciseImportAiRequest(pool, {
+  const requestRow = await createTherapyExerciseImportAiRequest(client, {
     model,
     mime_type: input.mimeType,
     filename: input.filename ?? null,
     system_prompt: THERAPY_EXERCISE_IMPORT_SYSTEM_PROMPT,
   });
 
-  const exchangeRow = await createTherapyExerciseImportAiExchange(pool, {
+  const exchangeRow = await createTherapyExerciseImportAiExchange(client, {
     request_id: requestRow.id,
     model_used: model,
   });
 
-  await updateTherapyExerciseImportAiRequest(pool, requestRow.id, {
+  await updateTherapyExerciseImportAiRequest(client, requestRow.id, {
     exchange_id: exchangeRow.id,
   });
 
@@ -68,7 +68,7 @@ export const processExtractTherapyExercisesFromImage = async (
     const prepared = await prepareTherapyImportImage(input.buffer);
     const base64 = prepared.buffer.toString('base64');
 
-    const response = await client.messages.create({
+    const response = await anthropic.messages.create({
       model,
       max_tokens: 4096,
       messages: [
@@ -103,7 +103,7 @@ export const processExtractTherapyExercisesFromImage = async (
     const inputTokens = response.usage?.input_tokens ?? 0;
     const outputTokens = response.usage?.output_tokens ?? 0;
 
-    const responseRow = await createTherapyExerciseImportAiResponse(pool, {
+    const responseRow = await createTherapyExerciseImportAiResponse(client, {
       request_id: requestRow.id,
       model,
       status: 'success',
@@ -113,7 +113,7 @@ export const processExtractTherapyExercisesFromImage = async (
       usage_output_tokens: outputTokens,
     });
 
-    const completedExchange = await updateTherapyExerciseImportAiExchange(pool, exchangeRow.id, {
+    const completedExchange = await updateTherapyExerciseImportAiExchange(client, exchangeRow.id, {
       response_id: responseRow.id,
       input_tokens: inputTokens,
       output_tokens: outputTokens,
@@ -122,7 +122,7 @@ export const processExtractTherapyExercisesFromImage = async (
       status: 'completed',
     });
 
-    await updateTherapyExerciseImportAiRequest(pool, requestRow.id, {
+    await updateTherapyExerciseImportAiRequest(client, requestRow.id, {
       status: 'completed',
     });
 
@@ -134,19 +134,19 @@ export const processExtractTherapyExercisesFromImage = async (
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
 
-    await createTherapyExerciseImportAiResponse(pool, {
+    await createTherapyExerciseImportAiResponse(client, {
       request_id: requestRow.id,
       model,
       status: 'error',
       error_message: message,
     }).catch(() => undefined);
 
-    await updateTherapyExerciseImportAiExchange(pool, exchangeRow.id, {
+    await updateTherapyExerciseImportAiExchange(client, exchangeRow.id, {
       status: 'failed',
       error_message: message,
     }).catch(() => undefined);
 
-    await updateTherapyExerciseImportAiRequest(pool, requestRow.id, {
+    await updateTherapyExerciseImportAiRequest(client, requestRow.id, {
       status: 'failed',
     }).catch(() => undefined);
 

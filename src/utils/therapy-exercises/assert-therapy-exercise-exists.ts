@@ -1,14 +1,14 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../../services/canonical-data-client';
 import { getTherapyExerciseById } from '../../data/therapy-exercises';
 
 /**
  * Asserts a therapy exercise exists.
  */
 export const assertTherapyExerciseExists = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   exerciseId: string,
 ): Promise<void> => {
-  const row = await getTherapyExerciseById(pool, exerciseId);
+  const row = await getTherapyExerciseById(client, exerciseId);
   if (!row) {
     throw new Error('Therapy exercise not found');
   }

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processPreviewTherapyExerciseImport } from '../process-preview-therapy-exercise-import';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -15,8 +15,8 @@ export const previewTherapyExerciseImportHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/therapy-exercise-imports/preview');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const file = req.file;
   if (!file?.buffer?.length) {
@@ -27,7 +27,7 @@ export const previewTherapyExerciseImportHandler = async (
   const mimeType = file.mimetype || 'application/octet-stream';
 
   try {
-    const result = await processPreviewTherapyExerciseImport(pool, {
+    const result = await processPreviewTherapyExerciseImport(client, {
       buffer: file.buffer,
       mimeType,
       filename: file.originalname,

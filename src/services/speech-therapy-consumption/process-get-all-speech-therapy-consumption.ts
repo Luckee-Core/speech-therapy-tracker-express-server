@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getAllSpeechTherapyConsumption } from '../../data/speech-therapy-consumption';
 import type { SpeechTherapyConsumption } from '../../model/speech-therapy-consumption';
 
@@ -6,7 +6,7 @@ import type { SpeechTherapyConsumption } from '../../model/speech-therapy-consum
  * Loads all speech therapy consumption rows.
  */
 export const processGetAllSpeechTherapyConsumption = async (
-  pool: Pool,
+  client: CanonicalDataClient,
 ): Promise<SpeechTherapyConsumption[]> => {
-  return getAllSpeechTherapyConsumption(pool);
+  return getAllSpeechTherapyConsumption(client);
 };

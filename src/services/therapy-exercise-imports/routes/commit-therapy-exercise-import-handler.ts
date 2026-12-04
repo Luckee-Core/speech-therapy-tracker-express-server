@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { CommitTherapyExerciseImportInput } from '../process-commit-therapy-exercise-import';
 import { processCommitTherapyExerciseImport } from '../process-commit-therapy-exercise-import';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const commitTherapyExerciseImportHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/therapy-exercise-imports/commit');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CommitTherapyExerciseImportInput;
   if (!body?.previewId?.trim()) {
@@ -30,7 +30,7 @@ export const commitTherapyExerciseImportHandler = async (
   }
 
   try {
-    const result = await processCommitTherapyExerciseImport(pool, body);
+    const result = await processCommitTherapyExerciseImport(client, body);
     console.log('✅ POST /api/data/therapy-exercise-imports/commit');
     sendSuccess(res, result);
   } catch (error) {

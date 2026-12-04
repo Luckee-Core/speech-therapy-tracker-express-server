@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createFeedFormula } from '../../data/feed-formulas';
 import type { CreateFeedFormulaInput, FeedFormula } from '../../model/feed-formula';
 import { parseFiniteNumber, parseOptionalFiniteNumber } from '../../utils/number';
@@ -12,7 +12,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a feed formula after validating input.
  */
 export const processCreateFeedFormula = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateFeedFormulaInput,
 ): Promise<FeedFormula> => {
   if (!input.brand?.trim()) throw new Error('brand is required');
@@ -34,7 +34,7 @@ export const processCreateFeedFormula = async (
   if (volumeQt !== null && volumeQt <= 0) throw new Error('volume_qt must be greater than 0');
   if (volumeL !== null && volumeL <= 0) throw new Error('volume_l must be greater than 0');
 
-  return createFeedFormula(pool, {
+  return createFeedFormula(client, {
     brand: input.brand.trim(),
     name: input.name.trim(),
     calories_per_1000_ml: calories,

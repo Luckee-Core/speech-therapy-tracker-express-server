@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { SetTherapyExerciseLogDueInput } from '../../../model/therapy-exercise-log';
 import { processSetTherapyExerciseLogDue } from '../process-set-therapy-exercise-log-due';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postDueTherapyExerciseLogHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/therapy-exercise-logs/due');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as SetTherapyExerciseLogDueInput;
   if (!body?.exercise_id?.trim()) {
@@ -34,7 +34,7 @@ export const postDueTherapyExerciseLogHandler = async (
   }
 
   try {
-    const log = await processSetTherapyExerciseLogDue(pool, body);
+    const log = await processSetTherapyExerciseLogDue(client, body);
     console.log('✅ POST /api/data/therapy-exercise-logs/due');
     sendSuccess(res, log);
   } catch (error) {

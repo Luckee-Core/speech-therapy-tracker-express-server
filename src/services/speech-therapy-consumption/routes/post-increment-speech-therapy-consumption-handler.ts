@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { IncrementSpeechTherapyConsumptionInput } from '../../../model/speech-therapy-consumption';
 import { processIncrementSpeechTherapyConsumption } from '../process-increment-speech-therapy-consumption';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postIncrementSpeechTherapyConsumptionHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/speech-therapy-consumption/increment');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as IncrementSpeechTherapyConsumptionInput;
   if (!body?.consumption_type?.trim()) {
@@ -34,7 +34,7 @@ export const postIncrementSpeechTherapyConsumptionHandler = async (
   }
 
   try {
-    const row = await processIncrementSpeechTherapyConsumption(pool, body);
+    const row = await processIncrementSpeechTherapyConsumption(client, body);
     console.log('✅ POST /api/data/speech-therapy-consumption/increment');
     sendSuccess(res, row);
   } catch (error) {

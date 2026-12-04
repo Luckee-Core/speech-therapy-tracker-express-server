@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getFeedFormulaById, updateFeedFormulaById } from '../../data/feed-formulas';
 import type { FeedFormula, UpdateFeedFormulaInput } from '../../model/feed-formula';
 import { parseFiniteNumber, parseOptionalFiniteNumber } from '../../utils/number';
@@ -12,11 +12,11 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates a feed formula by id.
  */
 export const processUpdateFeedFormulaById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateFeedFormulaInput,
 ): Promise<FeedFormula> => {
-  const existing = await getFeedFormulaById(pool, id);
+  const existing = await getFeedFormulaById(client, id);
   if (!existing) {
     throw new Error('Feed formula not found');
   }
@@ -66,7 +66,7 @@ export const processUpdateFeedFormulaById = async (
   }
   if (patch.notes !== undefined) patch.notes = optionalText(patch.notes);
 
-  const updated = await updateFeedFormulaById(pool, id, patch);
+  const updated = await updateFeedFormulaById(client, id, patch);
   if (!updated) {
     throw new Error('Feed formula not found');
   }

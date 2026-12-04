@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateTherapyExerciseImportAiExchange } from '../../data/therapy-exercise-import-ai-exchanges';
 import type { TherapyExerciseImportAiExchange } from '../../model/therapy-exercise-import-ai-exchange';
 import { updateTherapyExerciseImportAiRequest } from '../../data/therapy-exercise-import-ai-requests';
@@ -26,26 +26,26 @@ export type PreviewTherapyExerciseImportResult = {
  * Extracts therapy exercises from a photo, persists AI audit rows, and stores a preview draft.
  */
 export const processPreviewTherapyExerciseImport = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: PreviewTherapyExerciseImportInput,
 ): Promise<PreviewTherapyExerciseImportResult> => {
   console.log('🚀 processPreviewTherapyExerciseImport');
-  const extracted = await processExtractTherapyExercisesFromImage(pool, input);
+  const extracted = await processExtractTherapyExercisesFromImage(client, input);
 
-  const created = await createTherapyExerciseImport(pool, {
+  const created = await createTherapyExerciseImport(client, {
     status: 'previewed',
     draft_json: extracted.draft,
   });
 
-  await updateTherapyExerciseImportById(pool, created.id, {
+  await updateTherapyExerciseImportById(client, created.id, {
     exchange_id: extracted.exchange.id,
   });
 
-  await updateTherapyExerciseImportAiExchange(pool, extracted.exchange.id, {
+  await updateTherapyExerciseImportAiExchange(client, extracted.exchange.id, {
     import_id: created.id,
   });
 
-  await updateTherapyExerciseImportAiRequest(pool, extracted.requestId, {
+  await updateTherapyExerciseImportAiRequest(client, extracted.requestId, {
     import_id: created.id,
   });
 

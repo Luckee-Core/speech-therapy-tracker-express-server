@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { CreatePhysicalTherapyExerciseInput } from '../../../model/physical-therapy-exercise';
 import { processCreatePhysicalTherapyExercise } from '../process-create-physical-therapy-exercise';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postPhysicalTherapyExerciseHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/physical-therapy-exercises');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreatePhysicalTherapyExerciseInput;
   if (!body?.name?.trim()) {
@@ -26,7 +26,7 @@ export const postPhysicalTherapyExerciseHandler = async (
   }
 
   try {
-    const created = await processCreatePhysicalTherapyExercise(pool, body);
+    const created = await processCreatePhysicalTherapyExercise(client, body);
     console.log('✅ POST /api/data/physical-therapy-exercises');
     sendSuccess(res, created);
   } catch (error) {

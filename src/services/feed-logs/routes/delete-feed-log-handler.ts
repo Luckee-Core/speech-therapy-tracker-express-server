@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteFeedLogById } from '../process-delete-feed-log-by-id';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -12,8 +12,8 @@ import {
  */
 export const deleteFeedLogHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/feed-logs/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -22,7 +22,7 @@ export const deleteFeedLogHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    await processDeleteFeedLogById(pool, id);
+    await processDeleteFeedLogById(client, id);
     console.log('✅ DELETE /api/data/feed-logs/:id');
     sendSuccess(res, { id });
   } catch (error) {

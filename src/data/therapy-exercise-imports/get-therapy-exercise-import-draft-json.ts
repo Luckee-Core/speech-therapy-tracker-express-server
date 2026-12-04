@@ -1,18 +1,11 @@
-import type { Pool, PoolClient } from 'pg';
 import type { TherapyExerciseImportDraft } from '../../model/therapy-exercise-import';
-
-type Db = Pool | PoolClient;
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Loads the draft JSON for a therapy exercise import.
  */
 export const getTherapyExerciseImportDraftJson = async (
-  db: Db,
+  client: CanonicalDataClient,
   id: string,
-): Promise<TherapyExerciseImportDraft | null> => {
-  const result = await db.query<{ draft_json: TherapyExerciseImportDraft }>(
-    `SELECT draft_json FROM therapy_exercise_imports WHERE id = $1`,
-    [id],
-  );
-  return result.rows[0]?.draft_json ?? null;
-};
+): Promise<TherapyExerciseImportDraft | null> =>
+  invokeCanonicalDataOperation<TherapyExerciseImportDraft | null>(client, 'getTherapyExerciseImportDraftJson', [id]);

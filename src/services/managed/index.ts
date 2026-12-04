@@ -1,2 +1,2 @@
 export { getManagedAnthropicClient, initializeManagedAnthropicClient } from '../anthropic';
-export { getManagedPgPool, initializeManagedPgPool } from '../postgres';
+export { getManagedCanonicalDataClient, initializeManagedCanonicalDataClient } from '../canonical-data-client';

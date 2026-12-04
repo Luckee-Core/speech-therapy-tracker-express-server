@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { UpsertFeedLogInput } from '../../../model/feed-log';
 import { processUpsertFeedLog } from '../process-upsert-feed-log';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const putFeedLogHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PUT /api/data/feed-logs');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as UpsertFeedLogInput;
   if (!body?.log_date?.trim()) {
@@ -35,7 +35,7 @@ export const putFeedLogHandler = async (req: Request, res: Response): Promise<vo
   }
 
   try {
-    const row = await processUpsertFeedLog(pool, body);
+    const row = await processUpsertFeedLog(client, body);
     console.log('✅ PUT /api/data/feed-logs');
     sendSuccess(res, row);
   } catch (error) {

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processGetAllTherapyExerciseLogs } from '../process-get-all-therapy-exercise-logs';
 import {
-  requirePgPool,
+  requireDataClient,
   sendHandlerError,
   sendSuccess,
 } from '../../../utils/http';
@@ -14,13 +14,13 @@ export const getTherapyExerciseLogsHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/therapy-exercise-logs');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const logDate = typeof req.query.log_date === 'string' ? req.query.log_date : undefined;
 
   try {
-    const rows = await processGetAllTherapyExerciseLogs(pool, { log_date: logDate });
+    const rows = await processGetAllTherapyExerciseLogs(client, { log_date: logDate });
     console.log('✅ GET /api/data/therapy-exercise-logs');
     sendSuccess(res, rows);
   } catch (error) {

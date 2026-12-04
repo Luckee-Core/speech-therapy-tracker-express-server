@@ -1,15 +1,10 @@
-import type { Pool } from 'pg';
-import { FEED_LOG_SELECT } from './select-columns';
 import type { FeedLog } from '../../model/feed-log';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Loads all feed logs newest first.
  */
-export const getAllFeedLogs = async (pool: Pool): Promise<FeedLog[]> => {
-  const result = await pool.query<FeedLog>(
-    `SELECT ${FEED_LOG_SELECT}
-     FROM feed_logs
-     ORDER BY log_date DESC, created_at DESC`,
-  );
-  return result.rows;
-};
+export const getAllFeedLogs = async (
+  client: CanonicalDataClient,
+): Promise<FeedLog[]> =>
+  invokeCanonicalDataOperation<FeedLog[]>(client, 'getAllFeedLogs', []);

@@ -1,6 +1,6 @@
 # OSS quickstart (web + Express)
 
-Run the **Speech Therapy Tracker** pair locally. Express binds to loopback only. Data lives in **Postgres**.
+Run the **Speech Therapy Tracker** pair locally. Express binds to loopback only. Data lives in **Postgres**, owned by the separate storage server.
 
 | Repo | URL |
 |------|-----|
@@ -11,15 +11,17 @@ Run the **Speech Therapy Tracker** pair locally. Express binds to loopback only.
 
 ---
 
-## 1. Postgres
+## 1. Storage + Postgres
 
-Use the same local database as My Health (`my_health`) and set `DATABASE_URL`. Then:
+Clone [speech-therapy-tracker-storage-express-server](https://github.com/Luckee-Core/speech-therapy-tracker-storage-express-server) and follow its README:
 
 ```bash
-psql "$DATABASE_URL" -f migrations/setup.sql
+createdb speech_therapy_tracker
+cp .env.example .env    # DATABASE_URL=…/speech_therapy_tracker, STORAGE_DISPATCHER_SECRET=<any long random string>
+npm install && npm run db:apply-migrations && npm run dev   # http://127.0.0.1:3080
 ```
 
-If My Health already created these tables in `my_health`, skip this step. The script is safe to re-run.
+This database is separate from My Health's `my_health`.
 
 ---
 
@@ -29,7 +31,9 @@ If My Health already created these tables in `my_health`, skip this step. The sc
 cd speech-therapy-tracker-express-server
 cp .env.example .env
 # PORT=3011
-# DATABASE_URL=postgresql://YOUR_MAC_USERNAME@127.0.0.1:5432/my_health
+# CANONICAL_DATA_ACCESS_MODE=direct
+# STORAGE_URL=http://127.0.0.1:3080
+# STORAGE_SECRET=<storage's STORAGE_DISPATCHER_SECRET>
 # ANTHROPIC_API_KEY=   # optional, photo import only
 
 npm install
@@ -72,4 +76,4 @@ Open [http://127.0.0.1:3010](http://127.0.0.1:3010) → landing at `/`, dashboar
 
 ## Environment reference
 
-See [`docs/oss/wire-contract.md`](./oss/wire-contract.md). Keep `DATABASE_URL` and `ANTHROPIC_API_KEY` on the server only.
+See [`docs/oss/wire-contract.md`](./oss/wire-contract.md). Keep `STORAGE_SECRET`, `DISPATCHER_GATE_SECRET` and `ANTHROPIC_API_KEY` on the server only.

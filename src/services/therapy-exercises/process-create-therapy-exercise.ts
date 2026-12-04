@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createTherapyExercise } from '../../data/therapy-exercises';
 import type {
   CreateTherapyExerciseInput,
@@ -15,7 +15,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a therapy exercise after validating input.
  */
 export const processCreateTherapyExercise = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateTherapyExerciseInput,
 ): Promise<TherapyExercise> => {
   if (!input.name?.trim()) throw new Error('name is required');
@@ -31,7 +31,7 @@ export const processCreateTherapyExercise = async (
     throw new Error('unit_size must be at least 1');
   }
 
-  return createTherapyExercise(pool, {
+  return createTherapyExercise(client, {
     discipline: input.discipline ?? 'speech',
     name: input.name.trim(),
     instructions: optionalText(input.instructions),

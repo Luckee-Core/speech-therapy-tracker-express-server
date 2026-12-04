@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processGetAllSpeechTherapyConsumption } from '../process-get-all-speech-therapy-consumption';
 import {
-  requirePgPool,
+  requireDataClient,
   sendHandlerError,
   sendSuccess,
 } from '../../../utils/http';
@@ -14,11 +14,11 @@ export const getSpeechTherapyConsumptionHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/speech-therapy-consumption');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processGetAllSpeechTherapyConsumption(pool);
+    const rows = await processGetAllSpeechTherapyConsumption(client);
     console.log('✅ GET /api/data/speech-therapy-consumption');
     sendSuccess(res, rows);
   } catch (error) {

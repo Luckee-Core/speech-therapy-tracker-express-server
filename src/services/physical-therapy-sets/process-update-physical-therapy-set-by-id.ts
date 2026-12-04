@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import {
   getPhysicalTherapySetById,
   updatePhysicalTherapySetById,
@@ -21,11 +21,11 @@ const parseReps = (value: unknown): number => {
  * Updates reps and weight on a physical therapy set.
  */
 export const processUpdatePhysicalTherapySetById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdatePhysicalTherapySetInput,
 ): Promise<PhysicalTherapySet> => {
-  const existing = await getPhysicalTherapySetById(pool, id);
+  const existing = await getPhysicalTherapySetById(client, id);
   if (!existing) throw new Error('Physical therapy set not found');
 
   const patch: UpdatePhysicalTherapySetInput = {};
@@ -36,7 +36,7 @@ export const processUpdatePhysicalTherapySetById = async (
     patch.weight = weight;
   }
 
-  const updated = await updatePhysicalTherapySetById(pool, id, patch);
+  const updated = await updatePhysicalTherapySetById(client, id, patch);
   if (!updated) throw new Error('Physical therapy set not found');
   return updated;
 };
