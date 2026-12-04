@@ -25,7 +25,7 @@ Scored against the [release readiness checklist](https://github.com/Luckee-Core/
 | 2.5 | Threat model | pass |
 | 2.6 | Wire contract filled | pass |
 | 2.7 | In-app OSS onboarding | pass (`/docs`) |
-| 2.8 | Postgres runbook | pass (`migrations/setup.sql`) |
+| 2.8 | Postgres runbook | pass (storage repo `migrations/` + `docs/STUDIO_SETUP.md`) |
 
 ## 3. Frontend shape
 
@@ -78,7 +78,7 @@ Scored against the [release readiness checklist](https://github.com/Luckee-Core/
 ## Manual verification
 
 - [ ] Express: `npm run dev` + `curl http://127.0.0.1:3011/api/health`
-- [ ] Apply `migrations/setup.sql` on a fresh database
+- [ ] Storage: `npm run db:apply-migrations` on a fresh `speech_therapy_tracker`, then `npm run dev`
 - [ ] Web: `NEXT_PUBLIC_API_URL=http://127.0.0.1:3011` + `npm run dev` + dashboard smoke
 
 ## Ship with debt (Rec items)

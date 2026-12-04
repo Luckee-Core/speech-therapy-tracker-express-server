@@ -1,6 +1,6 @@
 # Open-source governance
 
-Speech Therapy Tracker is a **local-only** web + Express pair with **Postgres**. Express binds to loopback.
+Speech Therapy Tracker is a **local-only** web + Express + storage trio. Postgres is owned by [speech-therapy-tracker-storage-express-server](https://github.com/Luckee-Core/speech-therapy-tracker-storage-express-server); Express binds to loopback and calls storage.
 
 ## This repo
 
